@@ -41,7 +41,9 @@ def fetch_page(page: int, data_dir: Path, retries: int = 3) -> None:
         if not body.get("pagination", {}).get("next_page"):
             break
         sub += 1
-    dest.write_text(json.dumps(responses, ensure_ascii=False))
+    tmp = dest.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(responses, ensure_ascii=False))
+    tmp.replace(dest)
 
 
 def parse_page_json(responses: list) -> list[dict]:
@@ -60,6 +62,7 @@ def parse_page_json(responses: list) -> list[dict]:
                         "position": int(w["position"]),
                     }
                 )
+    words.sort(key=lambda w: (w["surah"], w["ayah"], w["position"]))
     return words
 
 

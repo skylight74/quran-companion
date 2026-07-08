@@ -29,3 +29,25 @@ def test_load_page_words_reads_cache(tmp_path):
     (tmp_path / "pages").mkdir()
     (tmp_path / "pages" / "1.json").write_text(json.dumps([SAMPLE]))
     assert load_page_words(1, tmp_path)[0]["glyph"] == "ﱁ"
+
+
+def test_parse_orders_words_canonically_even_if_verses_are_out_of_order():
+    out_of_order = {
+        "verses": [
+            {
+                "verse_key": "1:2",
+                "words": [
+                    {"position": 1, "char_type_name": "word", "code_v2": "B", "line_number": 3, "location": "1:2:1"},
+                ],
+            },
+            {
+                "verse_key": "1:1",
+                "words": [
+                    {"position": 1, "char_type_name": "word", "code_v2": "A", "line_number": 2, "location": "1:1:1"},
+                ],
+            },
+        ],
+        "pagination": {"next_page": None},
+    }
+    words = parse_page_json([out_of_order])
+    assert [(w["surah"], w["ayah"], w["position"]) for w in words] == [(1, 1, 1), (1, 2, 1)]
