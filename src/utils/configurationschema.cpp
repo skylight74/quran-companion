@@ -33,6 +33,7 @@ ConfigurationSchema::ConfigurationSchema()
     make_pair("VerseType", 0),    make_pair("VerseFontSize", 20),
     make_pair("FGHighlight", 1),  make_pair("AdaptiveFont", true),
     make_pair("QCF1Size", 22),    make_pair("QCF2Size", 20),
+    make_pair("QCF4Size", 20),
     make_pair("Khatmah", 0),      make_pair("SideContentFont", QFont("Expo Arabic", 14)),
     make_pair("Tafsir", "sa3dy"), make_pair("Translation", "en_khattab"),
   };
