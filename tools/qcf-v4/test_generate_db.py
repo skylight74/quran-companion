@@ -62,3 +62,16 @@ def test_page_2_ornamental_frontispiece_with_bsml():
     ]
     lines = build_page_lines(words, page=2)
     assert lines == ["", "frame_2", "bsml", "ﭑﭒ:"]
+
+
+def test_opener_shape_on_other_page_raises():
+    # the exact structural shape of page 1's frontispiece (large contiguous
+    # leading header run exceeding markers needed) must NOT silently
+    # collapse on a page outside OPENER_PAGES -- it's an unexplained layout
+    # surprise there, not a known frontispiece
+    words = [
+        w(9, "ﭑ", 1, 1, 1),
+        w(9, "ﭒ", 1, 1, 2, is_end=True),
+    ]
+    with pytest.raises(LayoutError):
+        build_page_lines(words, page=50)

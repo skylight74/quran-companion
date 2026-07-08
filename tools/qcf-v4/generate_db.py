@@ -1,8 +1,12 @@
 """Generate qcf_v4 columns (glyphs.db) and verses_v4 (quran.db) from the
-cached mushaf-19 API sweep. Conventions replicate qcf_v2 exactly:
-frame_{surah} / bsml marker lines, ':' after each ayah-end glyph,
-space-joined ayah_glyphs. verses_v4 copies verses_v2 text columns verbatim
-and takes `page` from the page containing the verse's first word.
+cached mushaf-19 API sweep. Conventions replicate qcf_v2's frame_{surah} /
+bsml marker lines, ':' after each ayah-end glyph, and space-joined
+ayah_glyphs -- with one intentional difference: qcf_v2 carries a legacy
+invisible spacer glyph (U+FB50, blank/0-contour in the V2 page fonts) at
+the start of most pages' first content line; V4 fonts do not include
+U+FB50 in their cmaps, so qcf_v4 omits it. verses_v4 copies verses_v2 text
+columns verbatim and takes `page` from the page containing the verse's
+first word.
 """
 import argparse
 import sqlite3
@@ -11,10 +15,20 @@ from pathlib import Path
 from fetch_layout import PAGES, load_page_words
 
 NO_BSML_SURAHS = {1, 9}
+OPENER_PAGES = {1, 2}  # ornamental-frontispiece pages, byte-verified against qcf_v2
 
 
 class LayoutError(Exception):
     pass
+
+
+def render_line(words: list[dict], n: int) -> str:
+    text = ""
+    for w in (x for x in words if x["line"] == n):
+        text += w["glyph"]
+        if w["is_end"]:
+            text += ":"
+    return text
 
 
 def build_page_lines(words: list[dict], page: int) -> list[str]:
@@ -33,8 +47,10 @@ def build_page_lines(words: list[dict], page: int) -> list[str]:
     # the mushaf-19 API's printed-line grid reserves many blank lines above
     # the surah opening for the unwan artwork, but qcf_v2 collapses all of
     # that into a single leading blank line before the frame_/bsml markers.
+    # Gated to OPENER_PAGES so this shape on any other page still raises
+    # below instead of silently collapsing.
     is_leading_run = header_lines == list(range(1, len(header_lines) + 1))
-    if expected > 0 and is_leading_run and len(header_lines) > expected:
+    if page in OPENER_PAGES and expected > 0 and is_leading_run and len(header_lines) > expected:
         marker_lines = []
         for s in starts:
             marker_lines.append(f"frame_{s}")
@@ -42,12 +58,7 @@ def build_page_lines(words: list[dict], page: int) -> list[str]:
                 marker_lines.append("bsml")
         lines = ["", *marker_lines]
         for n in word_lines:
-            text = ""
-            for w in (x for x in words if x["line"] == n):
-                text += w["glyph"]
-                if w["is_end"]:
-                    text += ":"
-            lines.append(text)
+            lines.append(render_line(words, n))
         return lines
 
     if len(header_lines) != expected:
@@ -68,12 +79,7 @@ def build_page_lines(words: list[dict], page: int) -> list[str]:
         if n in headers:
             lines.append(headers[n])
             continue
-        text = ""
-        for w in (x for x in words if x["line"] == n):
-            text += w["glyph"]
-            if w["is_end"]:
-                text += ":"
-        lines.append(text)
+        lines.append(render_line(words, n))
     return lines
 
 
