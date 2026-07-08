@@ -1,8 +1,9 @@
 #include "qcfjob.h"
 #include <QApplication>
 
-QcfJob::QcfJob()
-  : m_completed(0)
+QcfJob::QcfJob(int version)
+  : m_version(version)
+  , m_completed(0)
   , m_active(0)
   , m_isDownloading(false)
   , m_taskDlr(this)
@@ -16,7 +17,7 @@ void
 QcfJob::enqueueTasks()
 {
   for (int i = 1; i <= 604; i++)
-    m_queue.enqueue(QcfTask(i));
+    m_queue.enqueue(QcfTask(i, m_version));
 }
 
 void
@@ -105,12 +106,14 @@ QcfJob::total()
 DownloadJob::Type
 QcfJob::type()
 {
-  return DownloadJob::Qcf;
+  return m_version == 4 ? DownloadJob::Qcf4 : DownloadJob::Qcf;
 }
 
 QString
 QcfJob::name()
 {
+  if (m_version == 4)
+    return QCoreApplication::translate("SettingsDialog", "QCF V4 (Tajweed)");
   return QCoreApplication::translate("SettingsDialog", "QCF V2");
 }
 

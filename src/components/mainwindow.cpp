@@ -227,8 +227,8 @@ void
 MainWindow::connectSettings()
 {
   connect(m_settingsDlg, &SettingsDialog::restartApp, this, &MainWindow::restartApp);
-  // qcf2 missing files warning
-  connect(m_settingsDlg, &SettingsDialog::qcf2Missing, this, &MainWindow::missingQCF);
+  // qcf missing files warning
+  connect(m_settingsDlg, &SettingsDialog::qcfMissing, this, &MainWindow::missingQCF);
   // Quran page signals
   connect(m_settingsDlg, &SettingsDialog::redrawQuranPage, m_reader, &QuranReader::redrawQuranPage);
   connect(m_settingsDlg, &SettingsDialog::highlightLayerChanged, m_reader, &QuranReader::updateHighlight);
@@ -481,14 +481,14 @@ MainWindow::actionUpdatesTriggered()
 }
 
 void
-MainWindow::missingQCF()
+MainWindow::missingQCF(int version)
 {
   QMessageBox::StandardButton btn = QMessageBox::question(
     this, tr("Files Missing"), tr("The selected font files are missing, would you like to download it?"));
 
   if (btn == QMessageBox::Yes) {
     actionDMTriggered();
-    m_downloaderDlg->selectDownload(DownloadJob::Qcf);
+    m_downloaderDlg->selectDownload(version == 4 ? DownloadJob::Qcf4 : DownloadJob::Qcf);
   }
 }
 

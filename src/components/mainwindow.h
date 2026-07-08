@@ -119,9 +119,10 @@ private slots:
    */
   void missingRecitationFileWarn(const Reciter reciter, int surah);
   /**
-   * @brief display a warning messagebox when QCF2 files are not found
+   * @brief display a warning messagebox when QCF files are not found
+   * @param version - the QCF version that was selected
    */
-  void missingQCF();
+  void missingQCF(int version);
   /**
    * @brief Display a warning messagebox when a ::Tafsir db file is not found
    * @param tafsir - missing ::Tafsir

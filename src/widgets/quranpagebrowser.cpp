@@ -440,7 +440,8 @@ QuranPageBrowser::updateHighlightLayer()
 {
   int old = m_highlightedIdx;
   resetHighlight();
-  m_fgHighlight = m_config.foregroundHighlighting();
+  // COLR color glyphs ignore foreground recoloring — background only on v4
+  m_fgHighlight = m_config.foregroundHighlighting() && m_config.qcfVersion() != 4;
 
   QColor hc = m_highlightColor.color();
   if (m_fgHighlight)

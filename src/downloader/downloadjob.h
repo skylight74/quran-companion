@@ -31,7 +31,8 @@ public:
     TafsirFile,      ///< Download job for Tafsir file.
     TranslationFile, ///< Download job for Translation file.
     Qcf,             ///< Download job for QCF (Quran Code File).
-    Recitation       ///< Download job for Recitation file.
+    Recitation,      ///< Download job for Recitation file.
+    Qcf4             ///< Download job for QCF V4 tajweed fonts.
   };
   /**
    * @brief Starts the download job.

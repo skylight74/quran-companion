@@ -282,6 +282,11 @@
                 <string>QCF V2</string>
                </property>
               </item>
+              <item>
+               <property name="text">
+                <string>QCF V4 (Tajweed)</string>
+               </property>
+              </item>
              </widget>
             </item>
             <item>

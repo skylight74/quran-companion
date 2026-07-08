@@ -11,6 +11,24 @@
 #include <utils/stylemanager.h>
 #include <widgets/shortcutdelegate.h>
 
+// cmbQCF index <-> QCF version (there is no version 3, so index+1 won't do)
+static const int kQcfVersions[] = { 1, 2, 4 };
+
+static int
+qcfIndexToVersion(int index)
+{
+  return (index >= 0 && index < 3) ? kQcfVersions[index] : 1;
+}
+
+static int
+qcfVersionToIndex(int version)
+{
+  for (int i = 0; i < 3; i++)
+    if (kQcfVersions[i] == version)
+      return i;
+  return 0;
+}
+
 SettingsDialog::SettingsDialog(QWidget* parent, VersePlayer* vPlayerPtr)
   : QDialog(parent)
   , ui(new Ui::SettingsDialog)
@@ -116,7 +134,7 @@ SettingsDialog::setCurrentSettingsAsRef()
   ui->cmbLang->setCurrentIndex(ui->cmbLang->findData(m_config.language()));
   ui->cmbTheme->setCurrentIndex(m_config.themeId());
   ui->cmbReaderMode->setCurrentIndex(m_config.readerMode());
-  ui->cmbQCF->setCurrentIndex(m_config.qcfVersion() - 1);
+  ui->cmbQCF->setCurrentIndex(qcfVersionToIndex(m_config.qcfVersion()));
   ui->cmbQuranFontSz->setCurrentText(QString::number(m_quranFontSize));
   ui->fntCmbSide->setCurrentFont(m_sideFont);
   ui->cmbSideFontSz->setCurrentText(QString::number(m_sideFont.pointSize()));
@@ -124,6 +142,9 @@ SettingsDialog::setCurrentSettingsAsRef()
   ui->chkAdaptive->setChecked(m_adaptive);
   ui->chkMissingWarning->setChecked(m_missingFileWarning);
   ui->chkFgHighlight->setChecked(m_fgHighlight);
+  ui->chkFgHighlight->setDisabled(m_config.qcfVersion() == 4);
+  if (m_config.qcfVersion() == 4)
+    ui->chkFgHighlight->setToolTip(tr("Foreground highlight is unavailable with the colored tajweed font"));
   ui->cmbVerseText->setCurrentIndex(m_verseType);
   ui->cmbVersesFontSz->setCurrentText(QString::number(m_verseFontSize));
 
@@ -236,9 +257,9 @@ SettingsDialog::updateReaderMode(int idx)
 void
 SettingsDialog::updateQuranFont(int qcfV)
 {
-  if (qcfV == 2 && !FontManager::getInstance().getInstance().qcfExists()) {
-    emit qcf2Missing();
-    ui->cmbQCF->setCurrentIndex(0);
+  if (qcfV != 1 && !FontManager::getInstance().qcfExists(qcfV)) {
+    emit qcfMissing(qcfV);
+    ui->cmbQCF->setCurrentIndex(qcfVersionToIndex(m_config.qcfVersion()));
     return;
   }
 
@@ -343,8 +364,8 @@ SettingsDialog::applyAllChanges()
   if (ui->cmbTranslation->currentData().toString() != m_translation.id())
     updateTranslation(ui->cmbTranslation->currentData().toString());
 
-  if (ui->cmbQCF->currentIndex() + 1 != m_config.qcfVersion())
-    updateQuranFont(ui->cmbQCF->currentIndex() + 1);
+  if (qcfIndexToVersion(ui->cmbQCF->currentIndex()) != m_config.qcfVersion())
+    updateQuranFont(qcfIndexToVersion(ui->cmbQCF->currentIndex()));
 
   if (ui->cmbVerseText->currentIndex() != m_verseType)
     updateVerseType(ui->cmbVerseText->currentIndex());

@@ -147,10 +147,10 @@ public slots:
 
 signals:
   /**
-   * @fn qcf2Missing()
-   * @brief signal emitted when one of the 604 QCF2 files is missing
+   * @fn qcfMissing(int version)
+   * @brief Emitted when the selected QCF font files are not found
    */
-  void qcf2Missing();
+  void qcfMissing(int version);
   /**
    * @fn quranFontChanged()
    * @brief signal emitted for QuranPageBrowser to set the new Quran page font

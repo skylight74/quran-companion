@@ -119,6 +119,10 @@ DownloaderDialog::populateTreeModel()
   QStandardItem* qcf = new QStandardItem(QCoreApplication::translate("SettingsDialog", "QCF V2"));
   qcf->setData("qcf", Qt::UserRole);
   extras->appendRow(qcf);
+  // -- qcf 4 (tajweed)
+  QStandardItem* qcf4 = new QStandardItem(QCoreApplication::translate("SettingsDialog", "QCF V4 (Tajweed)"));
+  qcf4->setData("qcf4", Qt::UserRole);
+  extras->appendRow(qcf4);
 }
 
 void
@@ -173,6 +177,10 @@ DownloaderDialog::addToQueue()
     // extras
     else if (i.data(Qt::UserRole).toString() == "qcf") {
       QSharedPointer<QcfJob> job = QSharedPointer<QcfJob>::create();
+      m_jobMgr->addJob(job);
+      addTaskProgress(job);
+    } else if (i.data(Qt::UserRole).toString() == "qcf4") {
+      QSharedPointer<QcfJob> job = QSharedPointer<QcfJob>::create(4);
       m_jobMgr->addJob(job);
       addTaskProgress(job);
     }
@@ -270,6 +278,9 @@ DownloaderDialog::selectDownload(DownloadJob::Type type, QPair<int, int> info)
   } else if (type == DownloadJob::Qcf) {
     parent = m_treeModel.index(m_treeModel.rowCount() - 1, 0);
     task = m_treeModel.index(0, 0, parent);
+  } else if (type == DownloadJob::Qcf4) {
+    parent = m_treeModel.index(m_treeModel.rowCount() - 1, 0);
+    task = m_treeModel.index(1, 0, parent);
   } else if (type == DownloadJob::TafsirFile || type == DownloadJob::TranslationFile) {
     parent = m_treeModel.index(m_treeModel.rowCount() - 2 - !info.first, 0);
     // remove default db indices from current index as defaults are not

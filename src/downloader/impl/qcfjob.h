@@ -10,7 +10,7 @@ class QcfJob : public DownloadJob
 {
   Q_OBJECT
 public:
-  QcfJob();
+  QcfJob(int version = 2);
   ~QcfJob();
 
   void start() override;
@@ -29,6 +29,7 @@ private slots:
   void taskFailed();
 
 private:
+  int m_version;
   TaskDownloader m_taskDlr;
   QQueue<QcfTask> m_queue;
   QNetworkAccessManager m_netMgr;
