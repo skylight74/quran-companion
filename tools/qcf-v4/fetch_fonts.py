@@ -66,12 +66,16 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     failures = []
     for page in range(1, PAGES + 1):
-        path = fetch(page, args.out)
         try:
-            verify_font(path, page)
-        except FontVerifyError as exc:
+            path = fetch(page, args.out)
+        except RuntimeError as exc:
             failures.append(str(exc))
-            path.unlink()  # do not keep a bad file for the next run
+        else:
+            try:
+                verify_font(path, page)
+            except FontVerifyError as exc:
+                failures.append(str(exc))
+                path.unlink()  # do not keep a bad file for the next run
         if page % 100 == 0:
             print(f"{page}/{PAGES} done", flush=True)
     if failures:
