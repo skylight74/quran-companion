@@ -1,6 +1,6 @@
 import pytest
 
-from generate_db import LayoutError, build_ayah_glyphs, build_page_lines
+from generate_db import LayoutError, build_ayah_glyphs, build_page_lines, glyph_chars
 
 
 def w(line, glyph, surah, ayah, position, is_end=False):
@@ -75,3 +75,35 @@ def test_opener_shape_on_other_page_raises():
     ]
     with pytest.raises(LayoutError):
         build_page_lines(words, page=50)
+
+
+def test_bundled_two_codepoint_word_splits_for_ayah_glyphs():
+    # a single API word entry can bundle 2 QCF glyph codepoints (real data:
+    # surah 2 ayah 2 position 4, glyph='ﱆﱇ') -- qcf_v2 treats each as its
+    # own glyph token: concatenated on the page line, space-joined in
+    # ayah_glyphs
+    words = [w(1, "ﱆﱇ", 2, 2, 4)]
+    lines = build_page_lines(words, page=3)
+    assert lines == ["ﱆﱇ"]
+    chars = glyph_chars(words[0]["glyph"])
+    assert chars == ["ﱆ", "ﱇ"]
+    assert build_ayah_glyphs({(2, 2): chars}) == {(2, 2): "ﱆ ﱇ"}
+
+
+def test_embedded_space_word_drops_space_on_page_but_keeps_split_in_ayah_glyphs():
+    # a single API word entry can also embed a literal space between its 2
+    # codepoints (real data: surah 2 ayah 26 position 1, glyph='ﱨ ﱩ') -- the
+    # space is a serialization artifact, not a real inter-word gap; page
+    # lines never have separators, but ayah_glyphs still gets 2 tokens
+    words = [w(1, "ﱨ ﱩ", 2, 26, 1)]
+    lines = build_page_lines(words, page=3)
+    assert lines == ["ﱨﱩ"]
+    chars = glyph_chars(words[0]["glyph"])
+    assert chars == ["ﱨ", "ﱩ"]
+    assert build_ayah_glyphs({(2, 26): chars}) == {(2, 26): "ﱨ ﱩ"}
+
+
+def test_is_end_colon_anchors_after_last_char_of_bundled_word():
+    words = [w(1, "ﱆﱇ", 2, 2, 4, is_end=True)]
+    lines = build_page_lines(words, page=3)
+    assert lines == ["ﱆﱇ:"]

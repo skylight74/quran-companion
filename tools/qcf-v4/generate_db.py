@@ -1,12 +1,23 @@
 """Generate qcf_v4 columns (glyphs.db) and verses_v4 (quran.db) from the
 cached mushaf-19 API sweep. Conventions replicate qcf_v2's frame_{surah} /
 bsml marker lines, ':' after each ayah-end glyph, and space-joined
-ayah_glyphs -- with one intentional difference: qcf_v2 carries a legacy
-invisible spacer glyph (U+FB50, blank/0-contour in the V2 page fonts) at
-the start of most pages' first content line; V4 fonts do not include
-U+FB50 in their cmaps, so qcf_v4 omits it. verses_v4 copies verses_v2 text
-columns verbatim and takes `page` from the page containing the verse's
-first word.
+ayah_glyphs -- with intentional differences from a naive per-API-word
+reading:
+  - Tokenization is per glyph codepoint, not per API word entry: a single
+    mushaf-19 API word can bundle 2 QCF v2 codepoints in its `code_v2`
+    field, with or without a literal embedded space (e.g. 'ﱆﱇ' or
+    'ﱨ ﱩ'), but qcf_v2's own data always treats each codepoint as its
+    own glyph token -- concatenated with no separator on page lines,
+    space-joined in ayah_glyphs. Any embedded space in the API field is a
+    serialization artifact, not a real separator, and is dropped.
+  - qcf_v2 carries a legacy invisible spacer glyph (U+FB50, blank/
+    0-contour in the V2 page fonts) at the start of most pages' first
+    content line; V4 fonts do not include U+FB50 in their cmaps, so
+    qcf_v4 omits it.
+qcf_v2's own ayah_glyphs data also has ~192 pre-existing double-space
+typos (found by comparing against this char-level tokenization); those
+are not replicated. verses_v4 copies verses_v2 text columns verbatim and
+takes `page` from the page containing the verse's first word.
 """
 import argparse
 import sqlite3
@@ -22,10 +33,17 @@ class LayoutError(Exception):
     pass
 
 
+def glyph_chars(glyph: str) -> list[str]:
+    """Split one API word's code_v2 field into its individual QCF glyph
+    codepoints, dropping any embedded space (a serialization artifact, not
+    a real separator)."""
+    return [c for c in glyph if c != " "]
+
+
 def render_line(words: list[dict], n: int) -> str:
     text = ""
     for w in (x for x in words if x["line"] == n):
-        text += w["glyph"]
+        text += "".join(glyph_chars(w["glyph"]))
         if w["is_end"]:
             text += ":"
     return text
@@ -101,7 +119,7 @@ def main() -> int:
         page_strings[page] = "\n".join(build_page_lines(words, page))
         for w in words:
             key = (w["surah"], w["ayah"])
-            per_verse.setdefault(key, []).append(w["glyph"])
+            per_verse.setdefault(key, []).extend(glyph_chars(w["glyph"]))
             if w["position"] == 1:
                 first_word_page[key] = page
     ayah_strings = build_ayah_glyphs(per_verse)
