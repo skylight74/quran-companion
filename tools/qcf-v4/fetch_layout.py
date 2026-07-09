@@ -18,10 +18,10 @@ API = (
 PAGES = 604
 
 
-def fetch_page(page: int, data_dir: Path, retries: int = 3) -> None:
+def fetch_page(page: int, data_dir: Path, retries: int = 3) -> bool:
     dest = data_dir / "pages" / f"{page}.json"
     if dest.exists():
-        return
+        return False
     dest.parent.mkdir(parents=True, exist_ok=True)
     responses, sub = [], 1
     while True:
@@ -44,6 +44,7 @@ def fetch_page(page: int, data_dir: Path, retries: int = 3) -> None:
     tmp = dest.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(responses, ensure_ascii=False))
     tmp.replace(dest)
+    return True
 
 
 def parse_page_json(responses: list) -> list[dict]:
@@ -76,10 +77,11 @@ def main() -> int:
     parser.add_argument("--data", type=Path, default=Path(__file__).parent / "data")
     args = parser.parse_args()
     for page in range(1, PAGES + 1):
-        fetch_page(page, args.data)
+        fetched = fetch_page(page, args.data)
         if page % 50 == 0:
             print(f"{page}/{PAGES} fetched", flush=True)
-        time.sleep(0.2)  # be polite to the open API
+        if fetched:
+            time.sleep(0.2)  # be polite to the open API
     # hard assertion from the spec: line_number must exist in the response
     first = load_page_words(1, args.data)
     assert first and all("line" in w for w in first), "line_number missing from API response"

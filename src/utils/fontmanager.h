@@ -3,6 +3,7 @@
 
 #include "configuration.h"
 #include "dirmanager.h"
+#include <QByteArray>
 #include <QString>
 #include <utils/configurationschema.h>
 

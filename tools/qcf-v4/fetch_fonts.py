@@ -51,7 +51,9 @@ def fetch(page: int, out_dir: Path, retries: int = 3) -> Path:
             try:
                 resp = requests.get(url_tpl.format(n=page), timeout=30)
                 resp.raise_for_status()
-                dest.write_bytes(resp.content)
+                tmp = dest.with_suffix(".ttf.tmp")
+                tmp.write_bytes(resp.content)
+                tmp.replace(dest)
                 return dest
             except Exception as exc:  # noqa: BLE001 - retry any transport error
                 last_exc = exc

@@ -145,6 +145,8 @@ SettingsDialog::setCurrentSettingsAsRef()
   ui->chkFgHighlight->setDisabled(m_config.qcfVersion() == 4);
   if (m_config.qcfVersion() == 4)
     ui->chkFgHighlight->setToolTip(tr("Foreground highlight is unavailable with the colored tajweed font"));
+  else
+    ui->chkFgHighlight->setToolTip(QString());
   ui->cmbVerseText->setCurrentIndex(m_verseType);
   ui->cmbVersesFontSz->setCurrentText(QString::number(m_verseFontSize));
 
