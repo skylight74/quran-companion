@@ -2,7 +2,7 @@
 
 // Base URL for the extras asset repo. NOTE(fork): while the upstream PR for
 // QCFV4 assets is pending, the fork build points this at the fork's extras.
-static const char* kExtrasBase = "https://github.com/0xzer0x/quran-companion-extras/raw/main/";
+static const char* kExtrasBase = "https://github.com/skylight74/quran-companion-extras/raw/qcf-v4-tajweed/";
 
 QcfTask::QcfTask(int page, int version)
   : m_page(page)
