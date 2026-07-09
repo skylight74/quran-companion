@@ -271,8 +271,9 @@ Configuration::setShortcutIfNotExists(const QString name, const QString value)
 void
 Configuration::setQcfVersion(const int version)
 {
-  if (version == 1 || version == 2) {
+  if (version == 1 || version == 2 || version == 4) {
     m_settings.setValue("Reader/QCF", version);
+    m_settings.sync();
   }
 }
 
